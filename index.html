@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionDash Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        glass: {
+                            100: 'rgba(255, 255, 255, 0.1)',
+                            200: 'rgba(255, 255, 255, 0.05)',~
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-white font-['Outfit'] min-h-screen overflow-x-hidden antialiased chromatic-bg relative">
+    
+    <!-- Navbar -->
+    <nav class="glass-header px-4 md:px-6 py-4 flex items-center justify-between z-50 sticky top-0">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-500 flex items-center justify-center font-bold text-lg shadow-[0_0_20px_rgba(168,85,247,0.4)]">V</div>
+            <h1 class="text-xl md:text-2xl font-bold tracking-tight">Vision<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">Dash</span></h1>
+        </div>
+        <div class="text-sm font-medium px-3 py-1 rounded-full bg-black/30 border border-white/10 text-gray-300 backdrop-blur-md" id="status-indicator">Ready</div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="flex flex-col lg:flex-row min-h-[calc(100vh-76px)] p-4 md:p-6 gap-6 relative z-10 w-full max-w-screen-2xl mx-auto">
+        
+        <!-- Left Panel: Controls -->
+        <div class="w-full lg:w-96 flex-shrink-0 flex flex-col gap-6 lg:h-[calc(100vh-120px)] lg:overflow-y-auto lg:pr-2 custom-scrollbar">
+            
+            <!-- Upload Area -->
+            <div id="drop-zone" class="glass-panel p-6 rounded-3xl border border-white/10 border-dashed hover:border-purple-400 transition-all duration-300 cursor-pointer group flex flex-col items-center justify-center text-center h-48 lg:h-56 flex-shrink-0 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 border border-white/5">
+                    <svg class="w-8 h-8 text-gray-300 group-hover:text-purple-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                </div>
+                <p class="text-base font-medium text-white group-hover:text-purple-200">Drag & drop your image</p>
+                <p class="text-sm text-gray-400 mt-1">or click to browse files</p>
+                <input type="file" id="file-input" class="hidden" accept="image/*">
+            </div>
+            
+            <!-- Controls Panel -->
+            <div class="glass-panel p-6 rounded-3xl border border-white/10 flex flex-col gap-6 flex-shrink-0 shadow-2xl transition-all duration-500" id="controls" style="opacity: 0.5; pointer-events: none;">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h2 class="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Transformations</h2>
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                </div>
+                
+                <!-- Scale -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-medium text-gray-200">Scale X <span class="bg-black/40 px-2 py-0.5 rounded text-cyan-300 ml-2 text-xs" id="scale-x-val">1.0</span></label>
+                        <button class="text-xs text-gray-400 hover:text-white transition-colors" onclick="resetSlider('scale-x', 1.0)">Reset</button>
+                    </div>
+                    <input type="range" id="scale-x" min="0.1" max="3.0" step="0.1" value="1.0" class="w-full custom-slider">
+                    
+                    <div class="flex justify-between items-center pt-2">
+                        <label class="text-sm font-medium text-gray-200">Scale Y <span class="bg-black/40 px-2 py-0.5 rounded text-cyan-300 ml-2 text-xs" id="scale-y-val">1.0</span></label>
+                        <button class="text-xs text-gray-400 hover:text-white transition-colors" onclick="resetSlider('scale-y', 1.0)">Reset</button>
+                    </div>
+                    <input type="range" id="scale-y" min="0.1" max="3.0" step="0.1" value="1.0" class="w-full custom-slider">
+                    
+                    <div class="pt-3">
+                        <label class="text-xs text-gray-400 block mb-2 uppercase tracking-wider font-semibold">Interpolation</label>
+                        <select id="interpolation" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-gray-200 outline-none focus:border-cyan-500 transition-colors backdrop-blur-md appearance-none">
+                            <option value="nearest">Nearest Neighbor</option>
+                            <option value="linear" selected>Bilinear</option>
+                            <option value="cubic">Bicubic</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+                <!-- Translation -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-medium text-gray-200">Translate X <span class="bg-black/40 px-2 py-0.5 rounded text-purple-300 ml-2 text-xs" id="translate-x-val">0</span></label>
+                        <button class="text-xs text-gray-400 hover:text-white transition-colors" onclick="resetSlider('translate-x', 0)">Reset</button>
+                    </div>
+                    <input type="range" id="translate-x" min="-500" max="500" step="1" value="0" class="w-full custom-slider">
+                    
+                    <div class="flex justify-between items-center pt-2">
+                        <label class="text-sm font-medium text-gray-200">Translate Y <span class="bg-black/40 px-2 py-0.5 rounded text-purple-300 ml-2 text-xs" id="translate-y-val">0</span></label>
+                        <button class="text-xs text-gray-400 hover:text-white transition-colors" onclick="resetSlider('translate-y', 0)">Reset</button>
+                    </div>
+                    <input type="range" id="translate-y" min="-500" max="500" step="1" value="0" class="w-full custom-slider">
+                </div>
+
+                <div class="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+                <!-- Rotation -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-medium text-gray-200">Rotation <span class="bg-black/40 px-2 py-0.5 rounded text-pink-300 ml-2 text-xs" id="rotation-val">0</span></label>
+                        <button class="text-xs text-gray-400 hover:text-white transition-colors" onclick="resetSlider('rotation', 0)">Reset</button>
+                    </div>
+                    <input type="range" id="rotation" min="-180" max="180" step="1" value="0" class="w-full custom-slider">
+                    
+                    <label class="flex items-center space-x-3 mt-4 cursor-pointer select-none bg-black/20 p-3 rounded-xl border border-white/5 hover:bg-black/40 transition-colors">
+                        <div class="relative flex items-center">
+                            <input type="checkbox" id="keep-entire" class="peer sr-only" checked>
+                            <div class="w-10 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-cyan-500 peer-checked:to-purple-500"></div>
+                        </div>
+                        <span class="text-sm text-gray-200 font-medium">Keep Entire Image</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Image Display -->
+        <div class="flex-1 flex flex-col gap-6 w-full lg:h-[calc(100vh-120px)]">
+            <!-- Metadata Bar -->
+            <div class="glass-panel rounded-2xl border border-white/10 p-4 md:p-5 flex flex-wrap gap-4 justify-between items-center shadow-lg">
+                <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 rounded-full bg-gray-500"></div>
+                        <span class="text-gray-400">Original:</span> 
+                        <span id="meta-orig-dim" class="font-semibold text-white tracking-wide">-</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.6)]"></div>
+                        <span class="text-gray-400">Processed:</span> 
+                        <span id="meta-proc-dim" class="font-semibold text-white tracking-wide">-</span>
+                    </div>
+                </div>
+                <div class="text-sm bg-black/40 px-4 py-2 rounded-xl border border-white/5 flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-gray-400">Time:</span> 
+                    <span id="meta-time" class="font-mono text-cyan-300 font-bold">0ms</span>
+                </div>
+            </div>
+
+            <!-- Image Viewport -->
+            <div class="flex-1 flex flex-col xl:flex-row gap-6 min-h-[400px]">
+                <!-- Original -->
+                <div class="flex-1 glass-panel rounded-3xl border border-white/10 flex flex-col overflow-hidden relative shadow-2xl">
+                    <div class="absolute top-4 left-4 bg-black/50 backdrop-blur-xl px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase z-10 text-gray-200 border border-white/10 flex items-center space-x-2">
+                        <span>Original</span>
+                    </div>
+                    <div class="flex-1 p-6 flex items-center justify-center bg-mesh overflow-auto relative min-h-[250px]">
+                        <img id="img-original" class="max-w-full h-auto max-h-full object-contain drop-shadow-2xl transition-opacity duration-500 opacity-0 rounded-lg" src="" alt="Original">
+                    </div>
+                </div>
+                <!-- Processed -->
+                <div class="flex-1 glass-panel rounded-3xl border border-cyan-500/30 flex flex-col overflow-hidden relative shadow-[0_0_40px_rgba(34,211,238,0.15)]">
+                    <div class="absolute top-4 left-4 bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase z-10 text-white shadow-lg border border-white/20 flex items-center space-x-2">
+                        <span>Processed</span>
+                    </div>
+                    <div class="flex-1 p-6 flex items-center justify-center bg-mesh overflow-auto relative min-h-[250px]">
+                        <div id="loading-spinner" class="absolute inset-0 bg-black/40 backdrop-blur-md z-20 flex flex-col items-center justify-center hidden">
+                            <div class="w-12 h-12 rounded-full border-4 border-white/10 border-t-cyan-400 animate-spin mb-3"></div>
+                            <span class="text-sm font-medium text-cyan-300 animate-pulse">Rendering...</span>
+                        </div>
+                        <img id="img-processed" class="max-w-full h-auto max-h-full object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-opacity duration-500 opacity-0 rounded-lg" src="" alt="Processed">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chromatic Ambient Glows (handled via CSS animation in style.css) -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
